@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Nutriba Holding · Sales Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nb:#3B65B0;--nb-d:#2A4D9A;--nb-dd:#1B3578;--nb-l:#5B82C8;--nb-ll:#8FAED8;--nb-f:#E8EFF9;--nb-bg:#F2F6FC;
+  --lf:#5CB85C;--lf-d:#3E9B3E;--lf-l:#7FCC7F;--lf-f:#E8F5E8;
+  --gold:#F5A623;--gold-d:#D4891A;--red:#C0392B;
+  --d0:#05080F;--d1:#080E1C;--d2:#0C1428;--d3:#101C36;--d4:#162442;
+  --bg:#F4F7FC;--white:#FFF;--ink:#0F1D3A;--t2:#3A5070;--t3:#6880A0;--t4:#9AB0C8;
+  --bdr:rgba(59,101,176,.1);--r:14px;--sw:264px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--d0);color:#fff;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* LOGIN */
+#ls{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s,transform .7s}
+#ls.h{opacity:0;transform:scale(1.04);pointer-events:none}
+.ls-bg{position:absolute;inset:0;background:linear-gradient(160deg,var(--d0),var(--d2) 50%,var(--d3))}
+.ls-orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;opacity:.6}
+.o1{width:800px;height:800px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(59,101,176,.25),transparent 65%);animation:f1 18s ease-in-out infinite alternate}
+.o2{width:600px;height:600px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(92,184,92,.18),transparent 65%);animation:f2 14s ease-in-out infinite alternate}
+@keyframes f1{0%{transform:translate(0,0) scale(1)}100%{transform:translate(60px,-40px) scale(1.1)}}
+@keyframes f2{0%{transform:translate(0,0)}100%{transform:translate(-50px,60px) scale(1.05)}}
+.ls-dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(59,101,176,.12) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 75% 75% at 50% 50%,black,transparent)}
+.ls-panel{position:relative;z-index:10;width:min(460px,94vw);background:rgba(12,20,40,.85);border:1px solid rgba(59,101,176,.2);border-radius:28px;overflow:hidden;box-shadow:0 48px 96px rgba(5,8,15,.75);backdrop-filter:blur(32px)}
+.ls-bar{height:4px;background:linear-gradient(90deg,var(--nb-dd),var(--nb),var(--gold),var(--lf),var(--nb-dd));background-size:200% 100%;animation:shimmer 4s linear infinite}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.ls-body{padding:48px 44px 44px;text-align:center}
+.ls-mark{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:28px}
+.ls-emblem{width:56px;height:56px;border-radius:18px;flex-shrink:0;background:linear-gradient(145deg,rgba(59,101,176,.25),rgba(245,166,35,.15));border:1.5px solid rgba(59,101,176,.3);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 32px rgba(59,101,176,.18)}
+.ls-wm-name{font-size:22px;font-weight:800;color:#fff;text-align:left;line-height:1.1}
+.ls-wm-name em{color:var(--lf-l);font-style:normal}
+.ls-wm-sub{font-size:11px;font-weight:600;color:var(--nb-ll);text-transform:uppercase;letter-spacing:.15em;margin-top:3px;text-align:left}
+.ls-wm-tag{font-size:10px;color:rgba(91,130,200,.5);text-transform:uppercase;letter-spacing:.2em;margin-top:2px;text-align:left}
+.ls-div{display:flex;align-items:center;gap:12px;margin:28px 0;color:rgba(91,130,200,.35);font-size:11px}
+.ls-div::before,.ls-div::after{content:'';flex:1;height:1px;background:rgba(59,101,176,.15)}
+.ls-label{display:block;text-align:left;font-size:11px;font-weight:700;color:var(--nb-ll);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.ls-field{margin-bottom:14px}
+.ls-input{width:100%;background:rgba(5,8,15,.5);border:1.5px solid rgba(59,101,176,.18);border-radius:12px;padding:14px 18px;font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;color:#fff;outline:none;transition:all .22s}
+.ls-input::placeholder{color:rgba(91,130,200,.35)}
+.ls-input:focus{border-color:rgba(59,101,176,.55);box-shadow:0 0 0 4px rgba(59,101,176,.1)}
+.ls-cta{width:100%;margin-top:10px;background:linear-gradient(135deg,var(--nb),var(--nb-d));color:#fff;border:none;border-radius:12px;padding:15px;font-size:14px;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;letter-spacing:.04em;transition:all .22s;box-shadow:0 6px 24px rgba(59,101,176,.4)}
+.ls-cta:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(59,101,176,.55)}
+.ls-err{color:#ff8080;font-size:12px;margin-top:14px;display:none;font-weight:600}
+
+/* HAMBURGER */
+.hb{display:none;position:fixed;top:16px;left:16px;z-index:500;background:rgba(10,18,36,.92);border:1px solid rgba(59,101,176,.2);border-radius:12px;padding:10px 13px;cursor:pointer;flex-direction:column;gap:5px;backdrop-filter:blur(20px)}
+.hb span{display:block;width:20px;height:1.5px;background:var(--nb-ll);border-radius:2px}
+.ov{display:none;position:fixed;inset:0;background:rgba(5,8,15,.72);z-index:200;backdrop-filter:blur(6px)}
+.ov.s{display:block}
+
+/* APP */
+#app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sb{width:var(--sw);min-height:100vh;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:300;transition:transform .32s cubic-bezier(.4,0,.2,1);background:linear-gradient(175deg,var(--d1),var(--d2) 60%,var(--d3));border-right:1px solid rgba(59,101,176,.1);overflow:hidden}
+.sb::before{content:'';position:absolute;top:0;left:0;right:0;height:260px;background:radial-gradient(ellipse 180% 100% at 50% 0%,rgba(59,101,176,.14),transparent 70%);pointer-events:none}
+.sb-hd{position:relative;z-index:1;padding:26px 22px 22px;border-bottom:1px solid rgba(59,101,176,.1)}
+.sb-logo{display:flex;align-items:center;gap:12px}
+.sb-gem{width:40px;height:40px;border-radius:13px;flex-shrink:0;background:linear-gradient(145deg,rgba(59,101,176,.3),rgba(245,166,35,.15));border:1px solid rgba(59,101,176,.25);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 24px rgba(59,101,176,.18)}
+.sb-name{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1.2}
+.sb-name em{color:var(--lf-l);font-style:normal}
+.sb-name small{display:block;font-size:9px;font-weight:700;color:rgba(91,130,200,.5);text-transform:uppercase;letter-spacing:.15em;margin-top:2px}
+.sb-grp{font-size:9px;font-weight:800;color:rgba(59,101,176,.35);text-transform:uppercase;letter-spacing:.18em;padding:16px 22px 6px}
+.sbn{padding:0 10px;display:flex;flex-direction:column;gap:2px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:rgba(91,130,200,.55);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .16s;user-select:none;position:relative}
+.ni:hover{background:rgba(59,101,176,.1);color:var(--nb-ll)}
+.ni.a{background:rgba(59,101,176,.14);color:#fff}
+.ni.a::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:linear-gradient(180deg,var(--nb-l),var(--lf-l));border-radius:0 3px 3px 0;box-shadow:0 0 10px rgba(59,101,176,.5)}
+.ni-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0;opacity:.7}
+.ni.a .ni-ic{opacity:1}
+.sb-fil-grp{font-size:9px;font-weight:800;color:rgba(59,101,176,.35);text-transform:uppercase;letter-spacing:.18em;padding:16px 22px 8px;border-top:1px solid rgba(59,101,176,.1);margin-top:8px}
+.fil-btns{padding:0 12px;display:flex;flex-direction:column;gap:3px}
+.fil-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:all .16s;user-select:none;color:rgba(91,130,200,.55)}
+.fil-btn:hover{background:rgba(59,101,176,.08);color:var(--nb-ll)}
+.fil-btn.on{color:#fff;background:rgba(59,101,176,.14)}
+.fil-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-ft{position:relative;z-index:1;padding:14px 22px;border-top:1px solid rgba(59,101,176,.1);margin-top:auto}
+.sb-period{font-size:11px;color:rgba(91,130,200,.45);margin-bottom:12px;line-height:1.5}
+.sb-period strong{color:var(--nb-l);display:block;font-size:12px;margin-top:2px;font-weight:700}
+.sb-refresh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px;border-radius:10px;background:rgba(59,101,176,.1);border:1px solid rgba(59,101,176,.2);color:var(--nb-l);font-size:11px;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;transition:all .18s;margin-bottom:8px}
+.sb-refresh:hover{background:rgba(59,101,176,.18)}
+.sb-logout{display:block;text-align:center;font-size:11px;color:rgba(91,130,200,.35);cursor:pointer;text-decoration:none;transition:color .16s}
+.sb-logout:hover{color:rgba(91,130,200,.65)}
+
+/* MAIN */
+.mn{margin-left:var(--sw);flex:1;background:var(--bg);color:var(--ink);padding:36px 44px 80px;max-width:calc(100vw - var(--sw));overflow-x:hidden}
+
+/* FILTERS BAR */
+.fb{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 20px;margin-bottom:24px;box-shadow:0 2px 8px rgba(15,29,58,.05);flex-wrap:wrap}
+.fl{font-size:10px;font-weight:800;color:var(--nb);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.fsel{background:var(--nb-bg);border:1.5px solid var(--nb-f);border-radius:9px;padding:7px 28px 7px 12px;font-size:12px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);outline:none;cursor:pointer;transition:all .2s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233B65B0' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.fsel:focus{border-color:var(--nb);box-shadow:0 0 0 3px rgba(59,101,176,.1)}
+.fsep{width:1px;height:24px;background:var(--bdr)}
+.fms{display:flex;gap:4px;flex-wrap:wrap}
+.mb{padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;border:1.5px solid var(--bdr);background:var(--white);color:var(--t3);cursor:pointer;transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif}
+.mb:hover{border-color:var(--nb-l);color:var(--nb)}
+.mb.on{background:var(--nb);border-color:var(--nb);color:#fff}
+.mb.off{opacity:.35;cursor:not-allowed}
+.fclear{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:800;background:transparent;border:1.5px solid var(--bdr);color:var(--t3);cursor:pointer;transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.fclear:hover{border-color:var(--nb);color:var(--nb)}
+
+/* ACTIVE FILIAL BADGE */
+.fil-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:100px;font-size:11px;font-weight:700;margin-bottom:16px;cursor:pointer}
+
+/* STORY BAR */
+.story-bar{background:linear-gradient(135deg,var(--nb-dd),var(--nb-d));border-radius:var(--r);padding:20px 26px;margin-bottom:24px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px rgba(27,53,120,.2)}
+.story-icon{font-size:28px;flex-shrink:0}
+.story-title{font-family:'DM Serif Display',serif;font-size:20px;font-style:italic;color:#fff}
+.story-desc{font-size:12px;color:rgba(139,174,216,.8);margin-top:3px;font-weight:500}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.ph-eye{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;color:var(--nb);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px}
+.ph-eye::before{content:'';width:20px;height:2px;background:linear-gradient(90deg,var(--nb),var(--lf));border-radius:1px;display:inline-block}
+.ph-title{font-family:'DM Serif Display',serif;font-size:32px;font-style:italic;color:var(--ink);letter-spacing:-.5px;line-height:1}
+.ph-sub{font-size:12px;color:var(--t3);margin-top:7px;font-weight:500}
+.ph-chip{background:var(--nb);color:#fff;font-size:10px;font-weight:800;padding:8px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;align-self:flex-start;margin-top:6px;box-shadow:0 4px 16px rgba(59,101,176,.3)}
+.rule{height:1px;background:linear-gradient(90deg,var(--bdr),transparent);margin-bottom:26px}
+
+/* SECTIONS */
+.sec{position:absolute;left:-9999px;top:-9999px;width:calc(100vw - var(--sw) - 88px);pointer-events:none;opacity:0}
+.sec.a{position:static;left:auto;top:auto;pointer-events:all;opacity:1;animation:lift .38s cubic-bezier(.4,0,.2,1)}
+@keyframes lift{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.kc{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:22px 20px;box-shadow:0 2px 8px rgba(15,29,58,.05);position:relative;overflow:hidden;transition:all .24s}
+.kc:hover{box-shadow:0 8px 32px rgba(59,101,176,.12);transform:translateY(-2px)}
+.kc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--nb-f),transparent)}
+.kc-h{background:linear-gradient(145deg,var(--nb-d),var(--nb-dd));border-color:rgba(59,101,176,.3);box-shadow:0 12px 40px rgba(27,53,120,.3);color:#fff}
+.kc-h::after{background:linear-gradient(90deg,var(--nb-l),var(--gold),transparent);height:2px}
+.kc-h::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(245,166,35,.08),transparent 70%)}
+.kc-eye{font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
+.kc-h .kc-eye{color:rgba(139,174,216,.6)}
+.kc-num{font-family:'DM Serif Display',serif;font-size:26px;font-style:italic;color:var(--ink);line-height:1;letter-spacing:-.3px}
+.kc-h .kc-num{color:#fff}
+.kc-note{font-size:11px;color:var(--t3);margin-top:7px;font-weight:500}
+.kc-h .kc-note{color:rgba(139,174,216,.65)}
+.kbadge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:4px 10px;border-radius:100px;margin-top:11px}
+.kbadge.up{background:var(--lf-f);color:var(--lf-d)}
+.kbadge.dn{background:rgba(220,38,38,.07);color:#b91c1c}
+.kbadge.nu{background:var(--nb-f);color:var(--nb)}
+.kc-h .kbadge.up{background:rgba(245,166,35,.18);color:var(--gold)}
+.kc-h .kbadge.dn{background:rgba(220,38,38,.2);color:#fca5a5}
+
+/* INSIGHTS */
+.insight-strip{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.insight{flex:1;min-width:200px;background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 1px 4px rgba(15,29,58,.05)}
+.insight-ico{font-size:22px;flex-shrink:0;margin-top:2px}
+.insight-txt{font-size:12px;color:var(--t2);line-height:1.5;font-weight:500}
+.insight-txt strong{color:var(--ink);font-weight:700}
+
+/* CHARTS */
+.cg{display:grid;gap:18px;margin-bottom:18px}
+.cg.c2{grid-template-columns:1fr 1fr}
+.cg.c3{grid-template-columns:1.85fr 1fr}
+.cc{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:24px;box-shadow:0 2px 8px rgba(15,29,58,.04);transition:box-shadow .24s}
+.cc:hover{box-shadow:0 6px 24px rgba(59,101,176,.08)}
+.cc-dk{background:linear-gradient(160deg,var(--d3),var(--d4));border-color:rgba(59,101,176,.14);box-shadow:0 8px 32px rgba(5,8,15,.3)}
+.cc-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px}
+.cc-t{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.1px}
+.cc-dk .cc-t{color:#fff}
+.cc-s{font-size:11px;color:var(--t3);margin-top:3px;font-weight:500}
+.cc-dk .cc-s{color:var(--nb-ll)}
+.cc-pill{font-size:9px;font-weight:800;color:var(--nb);background:var(--nb-f);padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.legs{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t3);font-weight:600}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* HBARS (horizontal storytelling bars) */
+.hbar-item{margin-bottom:14px}
+.hbar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hbar-name{font-size:12px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}
+.hbar-val{font-family:'DM Serif Display',serif;font-size:16px;font-style:italic;color:var(--nb)}
+.hbar-track{background:rgba(59,101,176,.08);border-radius:100px;height:8px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:100px;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.hbar-meta{display:flex;justify-content:space-between;margin-top:4px}
+.hbar-pct{font-size:10px;color:var(--t3);font-weight:600}
+
+/* FILIALES CARDS */
+.filiales-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.filial-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(15,29,58,.05);position:relative;overflow:hidden;transition:all .2s;cursor:pointer}
+.filial-card:hover{box-shadow:0 6px 20px rgba(59,101,176,.1);transform:translateY(-1px)}
+.filial-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.fc-us::before{background:linear-gradient(90deg,#3B65B0,#5B82C8)}
+.fc-uk::before{background:linear-gradient(90deg,#C0392B,#E74C3C)}
+.fc-pro::before{background:linear-gradient(90deg,#5CB85C,#7FCC7F)}
+.fc-lm::before{background:linear-gradient(90deg,#F5A623,#F8C471)}
+.filial-flag{font-size:20px;margin-bottom:8px}
+.filial-name{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.filial-val{font-family:'DM Serif Display',serif;font-size:20px;font-style:italic;color:var(--ink)}
+.filial-pct{font-size:10px;color:var(--t3);margin-top:3px;font-weight:600}
+.filial-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:100px;margin-top:6px}
+.filial-badge.up{background:var(--lf-f);color:var(--lf-d)}
+.filial-badge.dn{background:rgba(220,38,38,.07);color:#b91c1c}
+
+/* DARK BARS */
+.dbar-item{margin-bottom:16px}
+.dbar-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.dbar-lbl{font-size:11px;font-weight:700;color:var(--nb-ll);text-transform:uppercase}
+.dbar-val{font-family:'DM Serif Display',serif;font-size:18px;font-style:italic;color:var(--gold)}
+.dbar-track{background:rgba(255,255,255,.07);border-radius:100px;height:5px;overflow:hidden}
+.dbar-fill{height:100%;border-radius:100px;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.dbar-pct{font-size:10px;color:var(--nb-ll);margin-top:4px;font-weight:700;opacity:.6}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dt{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+.dt thead tr{border-bottom:2px solid var(--nb-f)}
+.dt th{text-align:left;font-size:9px;font-weight:800;color:var(--nb);text-transform:uppercase;letter-spacing:.1em;padding:9px 12px;white-space:nowrap}
+.dt th.r,.dt td.r{text-align:right}
+.dt td{padding:10px 12px;border-bottom:1px solid rgba(59,101,176,.05);color:var(--ink);vertical-align:middle}
+.dt tbody tr:last-child td{border-bottom:none}
+.dt tbody tr{transition:background .12s}
+.dt tbody tr:hover td{background:rgba(59,101,176,.03)}
+.vb{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:100px}
+.vb.u{background:var(--lf-f);color:var(--lf-d)}
+.vb.d{background:rgba(220,38,38,.07);color:#b91c1c}
+.vb.n{background:var(--nb-f);color:var(--nb)}
+.rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;font-size:10px;font-weight:800;margin-right:6px;flex-shrink:0}
+.rk.g1{background:rgba(217,167,28,.12);color:#b8860b}
+.rk.g2{background:var(--nb-f);color:var(--nb)}
+.rk.g3{background:rgba(59,101,176,.08);color:var(--nb-d)}
+.rk.gx{background:rgba(59,101,176,.05);color:var(--t3)}
+.cum-bar{display:inline-block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--nb),var(--lf));vertical-align:middle;margin-right:5px}
+
+/* RESPONSIVE */
+@media(max-width:1040px){
+  .sb{transform:translateX(-100%)}.sb.o{transform:translateX(0);box-shadow:48px 0 80px rgba(5,8,15,.6)}
+  .hb{display:flex}.mn{margin-left:0;padding:68px 16px 60px;max-width:100vw}
+  .kg{grid-template-columns:1fr 1fr}.cg.c2,.cg.c3{grid-template-columns:1fr}
+  .filiales-strip{grid-template-columns:1fr 1fr}.sec{width:calc(100vw - 32px)}
+}
+@media(max-width:540px){
+  .kg{grid-template-columns:1fr 1fr}.kc-num{font-size:22px}
+  .mn{padding:62px 12px 48px}.cc{padding:18px 14px}
+  .filiales-strip{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="ls-bg"></div><div class="ls-orb o1"></div><div class="ls-orb o2"></div><div class="ls-dots"></div>
+  <div class="ls-panel">
+    <div class="ls-bar"></div>
+    <div class="ls-body">
+      <div class="ls-mark"><div class="ls-emblem">🌐</div><div><div class="ls-wm-name">NUTRI<em>BA</em></div><div class="ls-wm-sub">Holding Group</div><div class="ls-wm-tag">Sales Intelligence</div></div></div>
+      <div class="ls-div">Acceso seguro</div>
+      <div class="ls-field"><label class="ls-label">Usuario</label><input class="ls-input" type="text" id="lu" placeholder="Ingresa tu usuario" autocomplete="off"></div>
+      <div class="ls-field"><label class="ls-label">Contraseña</label><input class="ls-input" type="password" id="lp" placeholder="••••••••••"></div>
+      <button class="ls-cta" onclick="doLogin()">Ingresar al Dashboard</button>
+      <div class="ls-err" id="le">Credenciales incorrectas</div>
+    </div>
+  </div>
+</div>
+
+<button class="hb" onclick="toggleSB()" aria-label="Menú"><span></span><span></span><span></span></button>
+<div class="ov" id="ov" onclick="closeSB()"></div>
+
+<div id="app">
+  <aside class="sb" id="sb">
+    <div class="sb-hd">
+      <div class="sb-logo"><div class="sb-gem">🌐</div><div><div class="sb-name">NUTRI<em>BA</em><small>Holding Group</small></div></div></div>
+    </div>
+    <div class="sb-grp">Módulos</div>
+    <nav class="sbn">
+      <div class="ni a"  onclick="go('resumen',this)">   <span class="ni-ic">◈</span> Resumen Holding</div>
+      <div class="ni"    onclick="go('filiales',this)">  <span class="ni-ic">🏢</span> Ventas por Filial</div>
+      <div class="ni"    onclick="go('evolucion',this)"> <span class="ni-ic">↗</span> Evolución de Ventas</div>
+      <div class="ni"    onclick="go('clientes',this)">  <span class="ni-ic">◎</span> Clientes</div>
+      <div class="ni"    onclick="go('productos',this)"> <span class="ni-ic">🌿</span> Productos</div>
+    </nav>
+    <div class="sb-fil-grp">Filtrar por Filial</div>
+    <div class="fil-btns" id="fil-btns">
+      <div class="fil-btn on" data-fil="all" onclick="setFilial('all',this)"><div class="fil-dot" style="background:linear-gradient(135deg,#3B65B0,#5CB85C)"></div>Todas las Filiales</div>
+      <div class="fil-btn" data-fil="HSI US"    onclick="setFilial('HSI US',this)">   <div class="fil-dot" style="background:#3B65B0"></div>🇺🇸 HSI US</div>
+      <div class="fil-btn" data-fil="Prodalysa" onclick="setFilial('Prodalysa',this)"><div class="fil-dot" style="background:#5CB85C"></div>🇨🇱 Prodalysa</div>
+      <div class="fil-btn" data-fil="HSI UK"    onclick="setFilial('HSI UK',this)">   <div class="fil-dot" style="background:#C0392B"></div>🇬🇧 HSI UK</div>
+      <div class="fil-btn" data-fil="Last Mile" onclick="setFilial('Last Mile',this)"><div class="fil-dot" style="background:#F5A623"></div>📦 Last Mile</div>
+    </div>
+    <div class="sb-ft">
+      <div class="sb-period">Período activo<strong id="sb-p">—</strong></div>
+      <button class="sb-refresh" onclick="applyFilters()">↻ &nbsp;Actualizar</button>
+      <a href="/logout" class="sb-logout">Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="mn">
+    <div class="fb" id="fb" style="display:none">
+      <div style="display:flex;align-items:center;gap:8px"><span class="fl">Año</span>
+        <select class="fsel" id="fy" onchange="onYearChange()">
+          <option value="2026">2026</option><option value="2025">2025</option>
+        </select>
+      </div>
+      <div class="fsep"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="fl">Meses</span>
+        <div class="fms" id="fms">
+          <button class="mb on" data-m="1">Ene</button><button class="mb on" data-m="2">Feb</button>
+          <button class="mb on" data-m="3">Mar</button><button class="mb on" data-m="4">Abr</button>
+          <button class="mb on" data-m="5">May</button><button class="mb off" data-m="6">Jun</button>
+          <button class="mb off" data-m="7">Jul</button><button class="mb off" data-m="8">Ago</button>
+          <button class="mb off" data-m="9">Sep</button><button class="mb off" data-m="10">Oct</button>
+          <button class="mb off" data-m="11">Nov</button><button class="mb off" data-m="12">Dic</button>
+        </div>
+      </div>
+      <div class="fsep"></div>
+      <button class="fclear" onclick="resetFilters()">✕ Reset</button>
+    </div>
+
+<!-- ═══ RESUMEN ════════════════════════════════════════════ -->
+<section id="s-resumen" class="sec a">
+  <div class="ph"><div><div class="ph-eye">Holding Consolidado</div><div class="ph-title">Resumen General</div><div class="ph-sub" id="ph-s">—</div></div><div class="ph-chip" id="ph-b">—</div></div>
+  <div class="rule"></div>
+  <div id="fil-badge-r"></div>
+  <div class="kg">
+    <div class="kc kc-h"><div class="kc-eye">Ventas <span id="k-y">—</span></div><div class="kc-num" id="k-va">—</div><div class="kc-note" id="k-vas">—</div><div class="kbadge" id="k-vab">—</div></div>
+    <div class="kc"><div class="kc-eye">Mismo período <span id="k-ya">—</span></div><div class="kc-num" id="k-vp">—</div><div class="kc-note" id="k-vps">—</div><div class="kbadge nu">Base comparación YoY</div></div>
+    <div class="kc"><div class="kc-eye">Filial / Top Cliente</div><div class="kc-num" id="k-top" style="font-size:16px;margin-top:5px">—</div><div class="kc-note" id="k-tops">—</div><div class="kbadge" id="k-topb">—</div></div>
+    <div class="kc"><div class="kc-eye">Clientes Activos</div><div class="kc-num" id="k-cli">—</div><div class="kc-note" id="k-clis">—</div><div class="kbadge up">Período seleccionado</div></div>
+  </div>
+  <div class="insight-strip" id="insights"></div>
+  <div class="cg c3">
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Ventas Mensuales</div><div class="cc-s" id="ev-s">—</div></div><div class="legs" id="ev-legs"></div></div>
+      <canvas id="cE" height="200"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Contribución por Filial</div><div class="cc-s" id="fil-s">Ventas y peso relativo</div></div></div>
+      <div id="fil-hbars" style="padding-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FILIALES ═══════════════════════════════════════════ -->
+<section id="s-filiales" class="sec">
+  <div class="story-bar"><div class="story-icon">🏢</div><div><div class="story-title">¿Cómo contribuye cada filial al grupo?</div><div class="story-desc">Prodalysa · HSI US · HSI UK · Last Mile — performance individual comparativa de cada unidad de negocio</div></div></div>
+  <div class="ph"><div><div class="ph-eye">Desglose por Unidad</div><div class="ph-title">Ventas por Filial</div><div class="ph-sub" id="fil-ph-s">—</div></div><div class="ph-chip">4 Filiales</div></div>
+  <div class="rule"></div>
+  <div class="filiales-strip" id="filiales-cards"></div>
+  <div class="cg c2">
+    <!-- NUEVO: Línea suavizada por filial en lugar de barras apiladas -->
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Evolución Mensual por Filial</div><div class="cc-s">USD · tendencia individual por unidad de negocio</div></div><div class="legs" id="fil-line-legs"></div></div>
+      <canvas id="cFilLine" height="240"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Comparativo Período a Período</div><div class="cc-s">USD · actual vs mismo período año anterior</div></div><div class="legs" id="fil2-legs"></div></div>
+      <canvas id="cFilBar" height="240"></canvas>
+    </div>
+  </div>
+  <div class="cc cc-dk">
+    <div class="cc-hd"><div><div class="cc-t">Ranking de Filiales</div><div class="cc-s">Ventas en el período · crecimiento YoY</div></div></div>
+    <div id="fil-ranking"></div>
+  </div>
+</section>
+
+<!-- ═══ EVOLUCIÓN ══════════════════════════════════════════ -->
+<section id="s-evolucion" class="sec">
+  <div class="story-bar"><div class="story-icon">📈</div><div><div class="story-title">¿Cómo han crecido las ventas del grupo?</div><div class="story-desc">Evolución mensual consolidada — tendencias, estacionalidad y crecimiento interanual del holding</div></div></div>
+  <div class="ph"><div><div class="ph-eye">Tendencias</div><div class="ph-title">Evolución de Ventas</div><div class="ph-sub" id="ev-ph-s">—</div></div><div class="ph-chip">2025–2026</div></div>
+  <div class="rule"></div>
+  <div id="fil-badge-ev"></div>
+  <div class="cc" style="margin-bottom:18px">
+    <div class="cc-hd"><div><div class="cc-t">Ventas Mensuales Consolidadas</div><div class="cc-s">USD · Sin intercompañías</div></div><div class="legs" id="ef-legs"></div></div>
+    <canvas id="cEF" height="110"></canvas>
+  </div>
+  <div class="cg c2">
+    <div class="cc"><div class="cc-hd"><div><div class="cc-t" id="var-t">Variación vs Mismo Mes Año Anterior</div><div class="cc-s">Comparación período a período</div></div></div><canvas id="cV" height="200"></canvas></div>
+    <div class="cc cc-dk"><div class="cc-hd"><div><div class="cc-t">Acumulado YTD</div><div class="cc-s">Crecimiento progresivo del año</div></div></div><canvas id="cAcum" height="200"></canvas></div>
+  </div>
+</section>
+
+<!-- ═══ CLIENTES ════════════════════════════════════════════ -->
+<section id="s-clientes" class="sec">
+  <div class="story-bar"><div class="story-icon">🤝</div><div><div class="story-title">¿Quiénes son los clientes más valiosos del holding?</div><div class="story-desc">Ranking global consolidado — detecta concentración de cartera y oportunidades de crecimiento</div></div></div>
+  <div class="ph"><div><div class="ph-eye">Cartera Comercial</div><div class="ph-title">Análisis de Clientes</div><div class="ph-sub" id="cli-s">—</div></div><div class="ph-chip">Top 20</div></div>
+  <div class="rule"></div>
+  <div id="fil-badge-cli"></div>
+  <div class="cg c2" style="margin-bottom:18px">
+    <div class="cc"><div class="cc-hd"><div><div class="cc-t">Ranking de Clientes</div><div class="cc-s" id="cp-s">Por ingresos del período</div></div></div><div id="cli-hbars" style="max-height:300px;overflow-y:auto"></div></div>
+    <div class="cc"><div class="cc-hd"><div><div class="cc-t">Top 6 · Comparativo</div><div class="cc-s">USD · mismo período año anterior</div></div><div class="legs" id="cli-legs"></div></div><canvas id="cCB" height="280"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-hd"><div><div class="cc-t">Detalle por Cliente — Top 20</div><div class="cc-s" id="ct-s">Con participación acumulada · vs mismo período año anterior</div></div></div>
+    <div class="tw"><table class="dt"><thead><tr><th>#</th><th>Cliente</th><th>Filial</th><th class="r">Venta Actual</th><th class="r">Venta Ant. (mismo per.)</th><th class="r">Variación YoY</th><th class="r">Part.</th><th class="r">Part. Acum.</th></tr></thead><tbody id="tC"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ═══ PRODUCTOS ═══════════════════════════════════════════ -->
+<section id="s-productos" class="sec">
+  <div class="story-bar"><div class="story-icon">🌿</div><div><div class="story-title">¿Qué productos impulsan el holding?</div><div class="story-desc">Pure Stevia Blends domina con 85% — explora el mix completo, ingresos y volumen por producto y familia</div></div></div>
+  <div class="ph"><div><div class="ph-eye">Portfolio de Productos</div><div class="ph-title">Análisis de Productos</div><div class="ph-sub">Familias · Productos · USD · Kgs · Comparativa período a período</div></div><div class="ph-chip">Por Familia</div></div>
+  <div class="rule"></div>
+
+  <!-- Familia bars + Volumen -->
+  <div class="cg c2" style="margin-bottom:18px">
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Ingresos por Familia de Producto</div><div class="cc-s">USD · distribución por familia · período seleccionado</div></div></div>
+      <canvas id="cPFam" height="260"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-hd"><div><div class="cc-t">Volumen por Producto (Kgs)</div><div class="cc-s">Kilogramos vendidos · Top 10 por volumen</div></div></div>
+      <canvas id="cPK" height="260"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabla por familia -->
+  <div class="cc" style="margin-bottom:18px">
+    <div class="cc-hd"><div><div class="cc-t">Tabla Comparativa por Familia</div><div class="cc-s">Ingresos USD · Kgs · variación vs mismo período año anterior</div></div></div>
+    <div class="tw"><table class="dt"><thead><tr><th>#</th><th>Familia de Producto</th><th class="r">Venta Actual</th><th class="r">Venta Ant.</th><th class="r">Var. $</th><th class="r">Kgs Actual</th><th class="r">Kgs Ant.</th><th class="r">Var. Kgs</th><th class="r">Participación</th></tr></thead><tbody id="tFam"></tbody></table></div>
+  </div>
+
+  <!-- Tabla fusionada ingresos + volumen -->
+  <div class="cc">
+    <div class="cc-hd"><div><div class="cc-t">Tabla Comparativa por Producto — Top 20</div><div class="cc-s">Ingresos USD + Volumen Kgs en una sola vista · vs mismo período año anterior</div></div><div class="cc-pill">Fusionada</div></div>
+    <div class="tw"><table class="dt"><thead><tr>
+      <th>#</th><th>Producto</th><th>Familia</th>
+      <th class="r">$ Actual</th><th class="r">$ Ant.</th><th class="r">Var. $</th>
+      <th class="r">Kgs Actual</th><th class="r">Kgs Ant.</th><th class="r">Var. Kgs</th>
+      <th class="r">Part. $</th>
+    </tr></thead><tbody id="tPfus"></tbody></table></div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<script>
+
+const fmt   = n => new Intl.NumberFormat('es-CL').format(Math.round(n));
+const fmtUS = n => {
+  const a=Math.abs(n);
+  if(a>=1000000) return '$'+(n/1000000).toFixed(2)+'M';
+  if(a>=1000)    return '$'+fmt(Math.round(n/1000))+'K';
+  return '$'+fmt(Math.round(n));
+};
+Chart.defaults.font.family="'Plus Jakarta Sans',system-ui,sans-serif";
+const CH={};
+function mkC(id,cfg){
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(CH[id])try{CH[id].destroy();}catch(e){}
+  CH[id]=new Chart(el,cfg);
+}
+
+const NB='#3B65B0',NBD='#2A4D9A',NBDD='#1B3578',NBL='#5B82C8',NBLL='#8FAED8',NBF='#E8EFF9';
+const LF='#5CB85C',LFD='#3E9B3E',LFL='#7FCC7F';
+const GOLD='#F5A623',RED='#C0392B';
+const GRID='rgba(59,101,176,.07)',TICKS='#6880A0';
+const FIL_C={'HSI US':NB,'Prodalysa':LF,'Last Mile':GOLD,'HSI UK':RED};
+const FIL_F={'HSI US':'🇺🇸','Prodalysa':'🇨🇱','Last Mile':'📦','HSI UK':'🇬🇧'};
+const FIL_CLS={'HSI US':'fc-us','Prodalysa':'fc-pro','Last Mile':'fc-lm','HSI UK':'fc-uk'};
+const FAM_C={'Pure Stevia Blends':NB,'Pure Stevia Extract':NBL,'Ingredients':GOLD,'Syrups':LF,'Organic Naturalysas':LFD,'Others':'#9AB0C8','Naturalysas':'#B8CCEC','Organic Stevia Extract':LFD};
+const TT={backgroundColor:'rgba(10,18,40,.97)',titleColor:NBL,bodyColor:NBLL,borderColor:'rgba(59,101,176,.2)',borderWidth:1,padding:12,cornerRadius:10,titleFont:{size:12,weight:'800'},bodyFont:{size:12}};
+const BASE={responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false},tooltip:TT},scales:{y:{grid:{color:GRID},border:{display:false},ticks:{color:TICKS,font:{size:10},callback:v=>fmtUS(v)}},x:{grid:{display:false},border:{display:false},ticks:{color:TICKS,font:{size:10}}}}};
+const M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+
+const RAW={
+  byMonth:{
+    2025:[356538,797667,1121116,1607408,1149436,2266075,2091391,1417471,2561855,2401768,3179723,2947800],
+    2026:[1726617,2542406,1304439,413596,225859,null,null,null,null,null,null,null],
+  },
+  lastMonth:{2025:12,2026:5},
+  monthlyVar:{
+    /* Variación CORRECTA: mes X 2026 vs mes X 2025, consolidado */
+    2026:{1:384.3,2:218.7,3:16.4,4:-74.3,5:-80.4},
+    /* Por filial */
+    '2026_HSI_US':{1:1376.9,2:274.0,3:24.3,4:-86.7,5:-98.5},
+    '2026_Prodalysa':{1:-67.7,2:3.9,3:-20.3,4:-9.5,5:-5.7},
+    '2026_HSI UK':{1:18.9,2:250.6,3:null,4:null,5:-100},
+    '2026_Last Mile':{1:-100,2:341.4,3:67.5,4:null,5:1.5},
+  },
+  byFilialMonth:{
+    2026:{
+      'HSI US':   [1656481,2285829,1128791,186003,13303,null,null,null,null,null,null,null],
+      'Prodalysa':[65887,170723,167264,190372,175335,null,null,null,null,null,null,null],
+      'HSI UK':   [4250,48634,3509,null,null,null,null,null,null,null,null,null],
+      'Last Mile':[null,37220,4875,37220,37220,null,null,null,null,null,null,null],
+    },
+    2025:{
+      'HSI US':   [112163,611126,908365,1397047,910815,2083941,1737515,1196379,2312878,2197910,2969662,2667659],
+      'Prodalysa':[204141,164239,209841,210361,186015,145475,339120,176121,212319,190710,167168,278021],
+      'HSI UK':   [3575,13870,null,null,15948,null,12469,8313,null,13148,6234,2120],
+      'Last Mile':[36659,8433,2910,null,36659,36659,2287,36659,36659,null,36659,null],
+    },
+  },
+  filiales:{
+    2026:{ytdM:5,data:[
+      {n:'HSI US',   cur:5270408,prev:3939516,vr:33.8},
+      {n:'Prodalysa',cur:769581, prev:974596, vr:-21.0},
+      {n:'Last Mile',cur:116535, prev:84661,  vr:37.7},
+      {n:'HSI UK',   cur:56392,  prev:33392,  vr:68.9},
+    ]},
+    2025:{ytdM:12,data:[
+      {n:'HSI US',   cur:19105461,prev:null,vr:null},
+      {n:'Prodalysa',cur:2483530, prev:null,vr:null},
+      {n:'Last Mile',cur:233583,  prev:null,vr:null},
+      {n:'HSI UK',   cur:75676,   prev:null,vr:null},
+    ]},
+  },
+  /* Clientes con datos reales por filial */
+  clientsByFilial:{
+    2026:{
+      'all':[
+        {n:'Sensapure',         fil:'HSI US',   cur:4163948,prev:3132822,vr:32.9},
+        {n:'Colun',             fil:'Prodalysa',cur:593639, prev:584427, vr:1.6},
+        {n:'Pharmachem',        fil:'HSI US',   cur:465571, prev:0,      vr:null},
+        {n:'Remedy Organics',   fil:'HSI US',   cur:191384, prev:164254, vr:16.5},
+        {n:'Ya Ya Foods',       fil:'HSI US',   cur:166981, prev:0,      vr:null},
+        {n:'Vitaquest',         fil:'HSI US',   cur:115275, prev:4750,   vr:2327},
+        {n:'Watts',             fil:'Prodalysa',cur:111782, prev:141420, vr:-21.0},
+        {n:'Tajin',             fil:'Last Mile',cur:111660, prev:73318,  vr:52.3},
+        {n:'Blooming Sweet',    fil:'HSI US',   cur:85588,  prev:46760,  vr:83.0},
+        {n:'Dohler',            fil:'HSI UK',   cur:44384,  prev:0,      vr:null},
+        {n:'Nulixir',           fil:'HSI US',   cur:24934,  prev:279571, vr:-91.1},
+        {n:'Eckart',            fil:'Prodalysa',cur:23246,  prev:0,      vr:null},
+        {n:'Guallarauco',       fil:'Prodalysa',cur:15324,  prev:0,      vr:null},
+        {n:'Patco',             fil:'HSI US',   cur:14890,  prev:0,      vr:null},
+        {n:'Cervecera CCU',     fil:'Prodalysa',cur:9923,   prev:27938,  vr:-64.5},
+        {n:"Britvic Purdey's",  fil:'HSI UK',   cur:9883,   prev:33974,  vr:-70.9},
+        {n:'Pioneer',           fil:'HSI US',   cur:9363,   prev:70507,  vr:-86.7},
+        {n:'Lemonback LLC',     fil:'HSI US',   cur:8109,   prev:6651,   vr:21.9},
+        {n:'MACROFOOD',         fil:'Prodalysa',cur:7045,   prev:0,      vr:null},
+        {n:'Begin Health Inc.', fil:'HSI US',   cur:6950,   prev:365,    vr:1803},
+      ],
+      'HSI US':[
+        {n:'Sensapure',       fil:'HSI US',cur:4163948,prev:3132822,vr:32.9},
+        {n:'Pharmachem',      fil:'HSI US',cur:465571, prev:0,      vr:null},
+        {n:'Remedy Organics', fil:'HSI US',cur:191384, prev:164254, vr:16.5},
+        {n:'Ya Ya Foods',     fil:'HSI US',cur:166981, prev:0,      vr:null},
+        {n:'Vitaquest',       fil:'HSI US',cur:115275, prev:4750,   vr:2327},
+        {n:'Blooming Sweet',  fil:'HSI US',cur:85588,  prev:46760,  vr:83.0},
+        {n:'Nulixir',         fil:'HSI US',cur:24934,  prev:279571, vr:-91.1},
+        {n:'Patco',           fil:'HSI US',cur:14890,  prev:0,      vr:null},
+        {n:'Pioneer',         fil:'HSI US',cur:9363,   prev:70507,  vr:-86.7},
+        {n:'Lemonback LLC',   fil:'HSI US',cur:8109,   prev:6651,   vr:21.9},
+      ],
+      'Prodalysa':[
+        {n:'Colun',        fil:'Prodalysa',cur:593639,prev:584427,vr:1.6},
+        {n:'Watts',        fil:'Prodalysa',cur:111782,prev:141420,vr:-21.0},
+        {n:'Eckart',       fil:'Prodalysa',cur:23246, prev:0,     vr:null},
+        {n:'Guallarauco',  fil:'Prodalysa',cur:15324, prev:0,     vr:null},
+        {n:'Cervecera CCU',fil:'Prodalysa',cur:9923,  prev:27938, vr:-64.5},
+        {n:'MACROFOOD',    fil:'Prodalysa',cur:7045,  prev:0,     vr:null},
+      ],
+      'HSI UK':[
+        {n:'Dohler',          fil:'HSI UK',cur:44384,prev:0,     vr:null},
+        {n:"Britvic Purdey's",fil:'HSI UK',cur:9883, prev:33974, vr:-70.9},
+        {n:'Hereford CC',     fil:'HSI UK',cur:2125, prev:0,     vr:null},
+      ],
+      'Last Mile':[
+        {n:'Tajin',                   fil:'Last Mile',cur:111660,prev:73318,vr:52.3},
+        {n:'Blendhub Mexico',         fil:'Last Mile',cur:2625,  prev:2910, vr:-9.8},
+        {n:'Empacadora Latinoameric.', fil:'Last Mile',cur:2250,  prev:2535, vr:-11.2},
+      ],
+    },
+    2025:{
+      'all':[
+        {n:'Sensapure',fil:'HSI US',   cur:12840000,prev:null,vr:null},
+        {n:'Colun',    fil:'Prodalysa',cur:1200000, prev:null,vr:null},
+        {n:'Remedy',   fil:'HSI US',   cur:890000,  prev:null,vr:null},
+        {n:'Watts',    fil:'Prodalysa',cur:680000,  prev:null,vr:null},
+      ],
+      'HSI US':[{n:'Sensapure',fil:'HSI US',cur:12840000,prev:null,vr:null}],
+      'Prodalysa':[{n:'Colun',fil:'Prodalysa',cur:1200000,prev:null,vr:null}],
+      'HSI UK':[],
+      'Last Mile':[],
+    },
+  },
+  /* Productos con familia correcta */
+  products:{
+    2026:{ytdM:5,data:[
+      {n:'Stevia Clear F',                   fam:'Pure Stevia Blends',  cur:4626788,prev:3138622,k:39879,k_prev:27052,vr:47.4},
+      {n:'Stevia Intense E',                 fam:'Pure Stevia Blends',  cur:477229, prev:0,      k:3806, k_prev:0,    vr:null},
+      {n:'Stevia',                           fam:'Pure Stevia Extract',  cur:346989, prev:479778, k:2340, k_prev:3356, vr:-27.7},
+      {n:'Stevia E2N',                       fam:'Pure Stevia Blends',  cur:115275, prev:4350,   k:795,  k_prev:30,   vr:2550},
+      {n:'AZUCAR CALIDAD TAJIN',             fam:'Ingredients',         cur:110020, prev:72307,  k:3,    k_prev:30001,vr:52.2},
+      {n:'Caramelo',                         fam:'Syrups',              cur:109815, prev:108814, k:39401,k_prev:40000,vr:0.9},
+      {n:'Monk Fruit Juice Concentrate',     fam:'Ingredients',         cur:83920,  prev:0,      k:2860, k_prev:0,    vr:null},
+      {n:'Monk Fruit Juice Extract',         fam:'Ingredients',         cur:54600,  prev:218029, k:1360, k_prev:6220, vr:-75.0},
+      {n:'Organic Blue Agave Inulin 25Kg',   fam:'Ingredients',         cur:46153,  prev:245,    k:2610, k_prev:15,   vr:18829},
+      {n:'G80',                              fam:'Pure Stevia Blends',  cur:44384,  prev:0,      k:300,  k_prev:0,    vr:null},
+      {n:'Shipping & Delivery',              fam:'Others',              cur:31136,  prev:36067,  k:586,  k_prev:621,  vr:-13.7},
+      {n:'Naturalysa IN12 M 2X',             fam:'Organic Naturalysas', cur:23467,  prev:36344,  k:550,  k_prev:1329, vr:-35.4},
+      {n:'Stevia RC6',                       fam:'Pure Stevia Blends',  cur:23246,  prev:0,      k:360,  k_prev:0,    vr:null},
+      {n:'Naturalysa IN4 Orgánico',          fam:'Organic Naturalysas', cur:22638,  prev:269145, k:0,    k_prev:20209,vr:-91.6},
+      {n:'Naturalysa In12M Orgánico',        fam:'Organic Naturalysas', cur:22072,  prev:86055,  k:1125, k_prev:4283, vr:-74.1},
+      {n:'Stevia Pro M951',                  fam:'Pure Stevia Extract',  cur:18616,  prev:0,      k:120,  k_prev:0,    vr:null},
+      {n:'Chicory Inulin CLR',               fam:'Ingredients',         cur:13403,  prev:6614,   k:2000, k_prev:2204, vr:102.7},
+      {n:'Thaumatina',                       fam:'Ingredients',         cur:10900,  prev:0,      k:11,   k_prev:0,    vr:null},
+      {n:'Testarome 100 ASTO',               fam:'Ingredients',         cur:8740,   prev:11046,  k:18,   k_prev:33,   vr:-20.6},
+      {n:'Stevia Pro910',                    fam:'Pure Stevia Blends',  cur:5700,   prev:0,      k:35,   k_prev:0,    vr:null},
+    ]},
+    2025:{ytdM:12,data:[
+      {n:'Stevia Clear F',fam:'Pure Stevia Blends',cur:8420000,prev:null,k:82000,k_prev:0,vr:null},
+      {n:'Stevia',        fam:'Pure Stevia Extract',cur:2800000,prev:null,k:28400,k_prev:0,vr:null},
+      {n:'Caramelo',      fam:'Syrups',             cur:1200000,prev:null,k:460000,k_prev:0,vr:null},
+    ]},
+  },
+  /* Familias consolidadas */
+  families:{
+    2026:[
+      {n:'Pure Stevia Blends',  cur:5298559,prev:3619383,k:45195,k_prev:30912,vr:46.4,vk:46.2},
+      {n:'Pure Stevia Extract',  cur:368449, prev:482243, k:2520, k_prev:3406, vr:-23.6,vk:-26.0},
+      {n:'Ingredients',         cur:330177, prev:308241, k:8964, k_prev:8484, vr:7.1,  vk:5.7},
+      {n:'Syrups',              cur:110838, prev:108814, k:39694,k_prev:40000,vr:1.9,  vk:-0.8},
+      {n:'Organic Naturalysas', cur:73577,  prev:406808, k:2024, k_prev:26810,vr:-81.9,vk:-92.5},
+      {n:'Others',              cur:31317,  prev:38457,  k:592,  k_prev:46,   vr:-18.6,vk:null},
+    ],
+    2025:[
+      {n:'Pure Stevia Blends',  cur:14800000,prev:null,k:168000,k_prev:0,vr:null,vk:null},
+      {n:'Pure Stevia Extract',  cur:2800000, prev:null,k:28000, k_prev:0,vr:null,vk:null},
+      {n:'Ingredients',         cur:2100000, prev:null,k:182000,k_prev:0,vr:null,vk:null},
+      {n:'Syrups',              cur:1200000, prev:null,k:420000,k_prev:0,vr:null,vk:null},
+    ],
+  },
+};
+
+
+const U={'nutriba':'prodalysa2026','admin':'nutriba2026'};
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  if(U[u]&&U[u]===p){
+    document.getElementById('ls').classList.add('h');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('fb').style.display='flex';
+    setTimeout(()=>{FILTER.year=2026;syncMonthBtns();renderSection('resumen');},150);
+  }else document.getElementById('le').style.display='block';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+
+function toggleSB(){document.getElementById('sb').classList.toggle('o');document.getElementById('ov').classList.toggle('s');}
+function closeSB(){document.getElementById('sb').classList.remove('o');document.getElementById('ov').classList.remove('s');}
+function go(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('a'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('a'));
+  document.getElementById('s-'+id).classList.add('a');
+  el.classList.add('a');closeSB();window.scrollTo(0,0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>renderSection(id)));
+}
+
+
+let FILTER={year:2026,months:new Set([1,2,3,4,5]),filial:'all'};
+
+function setFilial(fil,el){
+  FILTER.filial=fil;
+  document.querySelectorAll('.fil-btn').forEach(b=>{
+    b.classList.remove('on');b.style.background='';b.style.color='';
+  });
+  el.classList.add('on');
+  if(fil!=='all'){el.style.background=FIL_C[fil]+'18';el.style.color=FIL_C[fil];}
+  applyFilters();
+}
+
+document.getElementById('fms').addEventListener('click',e=>{
+  const btn=e.target.closest('.mb');
+  if(!btn||btn.classList.contains('off'))return;
+  const m=+btn.dataset.m;
+  if(FILTER.months.has(m)){if(FILTER.months.size>1)FILTER.months.delete(m);}
+  else FILTER.months.add(m);
+  btn.classList.toggle('on',FILTER.months.has(m));
+  applyFilters();
+});
+
+function onYearChange(){FILTER.year=+document.getElementById('fy').value;syncMonthBtns();applyFilters();}
+function syncMonthBtns(){
+  const lm=RAW.lastMonth[FILTER.year]||12;
+  FILTER.months=new Set(Array.from({length:lm},(_,i)=>i+1));
+  document.querySelectorAll('.mb').forEach(b=>{
+    const m=+b.dataset.m,avail=m<=lm;
+    b.classList.toggle('off',!avail);b.classList.toggle('on',avail);
+    if(!avail)FILTER.months.delete(m);
+  });
+}
+function resetFilters(){
+  document.getElementById('fy').value='2026';
+  FILTER.year=2026;FILTER.filial='all';syncMonthBtns();
+  document.querySelectorAll('.fil-btn').forEach(b=>{b.classList.remove('on');b.style.background='';b.style.color='';});
+  document.querySelector('[data-fil="all"]').classList.add('on');
+  applyFilters();
+}
+function applyFilters(){
+  const sec=document.querySelector('.sec.a');
+  const id=sec?sec.id.replace('s-',''):'resumen';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>renderSection(id)));
+}
+
+
+function getPeriodLabel(){
+  const ms=[...FILTER.months].sort((a,b)=>a-b);
+  if(ms.length===12)return`Año completo ${FILTER.year}`;
+  if(ms.length===1)return`${M[ms[0]-1]} ${FILTER.year}`;
+  return`${M[ms[0]-1]}–${M[ms[ms.length-1]-1]} ${FILTER.year}`;
+}
+function getTotal(year,months,filial){
+  if(filial&&filial!=='all'){
+    const raw=(RAW.byFilialMonth[year]||{})[filial]||[];
+    return[...months].reduce((s,m)=>s+(raw[m-1]||0),0);
+  }
+  const raw=RAW.byMonth[year]||[];
+  return[...months].reduce((s,m)=>s+(raw[m-1]||0),0);
+}
+function getMonthArr(year,months,filial){
+  const ms=[...months].sort((a,b)=>a-b);
+  const raw=filial&&filial!=='all'?(RAW.byFilialMonth[year]||{})[filial]||[]:(RAW.byMonth[year]||[]);
+  return ms.map(m=>raw[m-1]??null);
+}
+function getClients(){
+  const cliD=RAW.clientsByFilial[FILTER.year]||RAW.clientsByFilial[2026];
+  return(cliD[FILTER.filial]||cliD['all']);
+}
+function getProducts(){return(RAW.products[FILTER.year]||RAW.products[2026]).data;}
+function getFamilies(){return RAW.families[FILTER.year]||RAW.families[2026];}
+
+function bd(vr,t='span'){
+  if(vr===null||vr===undefined)return t==='div'?'<div class="kbadge nu">Nuevo</div>':'<span class="vb n">Nuevo</span>';
+  const up=vr>=0,ic=up?'▲':'▼',abs=Math.abs(vr)>9999?'>9K%':Math.round(vr)+'%';
+  return t==='div'?`<div class="kbadge ${up?'up':'dn'}">${ic} ${abs}</div>`:`<span class="vb ${up?'u':'d'}">${ic} ${abs}</span>`;
+}
+function rkCls(i){return i===0?'g1':i===1?'g2':i===2?'g3':'gx';}
+
+function showFilBadge(id){
+  const el=document.getElementById(id);if(!el)return;
+  if(FILTER.filial==='all'){el.innerHTML='';return;}
+  const col=FIL_C[FILTER.filial]||NB;
+  el.innerHTML=`<div class="fil-badge" style="background:${col}12;color:${col};border:1px solid ${col}25" onclick="setFilial('all',document.querySelector('[data-fil=\\'all\\']'))">
+    ${FIL_F[FILTER.filial]} Filtrando por <strong style="margin-left:3px">${FILTER.filial}</strong> &nbsp;✕
+  </div>`;
+}
+
+
+Chart.register({id:'dl',afterDatasetsDraw(chart){
+  const{ctx}=chart;
+  chart.data.datasets.forEach((ds,di)=>{
+    if(!ds._dl)return;
+    const meta=chart.getDatasetMeta(di);
+    const opt=ds._dl;
+    meta.data.forEach((el,i)=>{
+      const v=ds.data[i];
+      if(v===null||v===undefined||v===0)return;
+      const show=typeof opt.show==='function'?opt.show(di,i):opt.show!==false;
+      if(!show)return;
+      const lbl=opt.fmt?opt.fmt(v,i):fmtUS(v);
+      if(!lbl)return;
+      ctx.save();
+      ctx.fillStyle=typeof opt.color==='function'?opt.color(v):(opt.color||TICKS);
+      ctx.font=`${opt.fw||'700'} ${opt.fs||9}px "Plus Jakarta Sans",sans-serif`;
+      const horiz=chart.config.options?.indexAxis==='y';
+      if(horiz){ctx.textAlign='left';ctx.fillText(lbl,el.x+(opt.offset||4),el.y+4);}
+      else{ctx.textAlign='center';const ab=typeof opt.above==='function'?opt.above(v):(opt.above!==false);ctx.fillText(lbl,el.x,ab?el.y-(opt.offset||4):el.y+(opt.fs||9)+(opt.offset||4));}
+      ctx.restore();
+    });
+  });
+}});
+
+
+function renderSection(id){
+  updateCommon();
+  switch(id){
+    case'resumen':   renderResumen();   break;
+    case'filiales':  renderFiliales();  break;
+    case'evolucion': renderEvolucion(); break;
+    case'clientes':  renderClientes();  break;
+    case'productos': renderProductos(); break;
+  }
+}
+
+function updateCommon(){
+  const AÑO=FILTER.year,ANT=AÑO-1,ms=[...FILTER.months],PER=getPeriodLabel(),fil=FILTER.filial;
+  const vAct=getTotal(AÑO,FILTER.months,fil),vAnt=getTotal(ANT,FILTER.months,fil);
+  const varYoY=vAnt>0?(vAct-vAnt)/vAnt*100:null;
+  document.getElementById('sb-p').textContent=PER+(fil!=='all'?' · '+fil:'');
+  const phS=document.getElementById('ph-s');
+  if(phS)phS.textContent=`USD ${fil!=='all'?'· '+fil:'consolidado'} · ${PER} vs mismo período ${ANT} · Sin intercompañías`;
+  const phB=document.getElementById('ph-b');if(phB)phB.textContent=PER;
+  document.getElementById('k-y').textContent=AÑO;
+  document.getElementById('k-ya').textContent=ANT;
+  document.getElementById('k-va').textContent=fmtUS(vAct);
+  document.getElementById('k-vas').textContent=`${PER} · ${fil!=='all'?fil:'Holding consolidado'}`;
+  const kb=document.getElementById('k-vab');
+  if(kb){kb.className='kbadge '+(varYoY!==null?varYoY>=0?'up':'dn':'nu');kb.textContent=varYoY!==null?(varYoY>=0?'▲':'▼')+' '+Math.abs(varYoY).toFixed(0)+'% vs '+ANT:'Sin datos previos';}
+  document.getElementById('k-vp').textContent=fmtUS(vAnt);
+  document.getElementById('k-vps').textContent=`Ene–${M[(Math.max(...ms)||1)-1]} ${ANT} · base comparación`;
+  const filD=RAW.filiales[AÑO]||RAW.filiales[2026];
+  if(fil==='all'){
+    const f0=filD.data[0];
+    document.getElementById('k-top').textContent=f0.n;
+    document.getElementById('k-tops').textContent=`${fmtUS(f0.cur)} · ${(f0.cur/vAct*100).toFixed(0)}% del holding`;
+    document.getElementById('k-topb').outerHTML=bd(f0.vr,'div').replace('class="kbadge','id="k-topb" class="kbadge');
+  }else{
+    const arr=getClients();const c0=arr[0];
+    if(c0){document.getElementById('k-top').textContent=c0.n;document.getElementById('k-tops').textContent=`${fmtUS(c0.cur)} · cliente principal`;document.getElementById('k-topb').outerHTML=bd(c0.vr,'div').replace('class="kbadge','id="k-topb" class="kbadge');}
+  }
+  const arr=getClients();
+  document.getElementById('k-cli').textContent=arr.length+'+';
+  document.getElementById('k-clis').textContent=`Clientes activos en ${PER}`;
+}
+
+/* RESUMEN */
+function renderResumen(){
+  const AÑO=FILTER.year,ANT=AÑO-1,ms=[...FILTER.months].sort((a,b)=>a-b),PER=getPeriodLabel(),fil=FILTER.filial;
+  const vAct=getTotal(AÑO,FILTER.months,fil),vAnt=getTotal(ANT,FILTER.months,fil);
+  const varYoY=vAnt>0?(vAct-vAnt)/vAnt*100:null;
+  const filD=RAW.filiales[AÑO]||RAW.filiales[2026];
+  showFilBadge('fil-badge-r');
+  // Insights
+  const ins=document.getElementById('insights');
+  const msgs=[];
+  if(varYoY!==null)msgs.push({ic:varYoY>=0?'🚀':'📉',txt:`<strong>${varYoY>=0?'Crecimiento':'Caída'} ${Math.abs(varYoY).toFixed(0)}%</strong> vs mismo período ${ANT}. ${fil!=='all'?fil+' pasó':'El holding pasó'} de ${fmtUS(vAnt)} a ${fmtUS(vAct)}.`});
+  if(fil==='all'){
+    msgs.push({ic:'🇺🇸',txt:`<strong>HSI US representa el ${(filD.data[0].cur/vAct*100).toFixed(0)}%</strong> de las ventas consolidadas — principal motor del grupo.`});
+    msgs.push({ic:'🌿',txt:`<strong>Pure Stevia Blends</strong> domina el portfolio con ~85% de los ingresos totales del holding.`});
+  }
+  if(ins)ins.innerHTML=msgs.map(m=>`<div class="insight"><div class="insight-ico">${m.ic}</div><div class="insight-txt">${m.txt}</div></div>`).join('');
+  const evS=document.getElementById('ev-s');if(evS)evS.textContent=`USD · ${ANT} vs ${AÑO}${fil!=='all'?' · '+fil:''}`;
+  const evL=document.getElementById('ev-legs');
+  if(evL)evL.innerHTML=`<div class="leg"><div class="leg-dot" style="background:${NB};opacity:.35"></div>${ANT}</div><div class="leg"><div class="leg-dot" style="background:${NB}"></div>${AÑO}</div>`;
+  const dA=getMonthArr(ANT,FILTER.months,fil);
+  const dB=getMonthArr(AÑO,FILTER.months,fil);
+  mkC('cE',{type:'bar',data:{labels:ms.map(m=>M[m-1]),datasets:[
+    {label:String(ANT),data:dA,backgroundColor:NB+'44',borderRadius:8,borderSkipped:false},
+    {label:String(AÑO),data:dB,backgroundColor:NB+'dd',borderRadius:8,borderSkipped:false,
+     _dl:{show:(di,i)=>di===1&&dB[i]!==null,fmt:v=>fmtUS(v),color:NBD,fs:9,fw:'800',above:true,offset:4}},
+  ]},options:{...BASE}});
+  // Hbars filial
+  const total=filD.data.reduce((s,f)=>s+f.cur,0);
+  const filS=document.getElementById('fil-s');if(filS)filS.textContent=`USD · ${PER}`;
+  const hb=document.getElementById('fil-hbars');
+  if(hb)hb.innerHTML=filD.data.map(f=>`
+    <div class="hbar-item">
+      <div class="hbar-top"><div class="hbar-name"><span>${FIL_F[f.n]}</span> ${f.n}</div><div class="hbar-val">${fmtUS(f.cur)}</div></div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${f.cur/total*100}%;background:${FIL_C[f.n]||NB}"></div></div>
+      <div class="hbar-meta"><span class="hbar-pct">${(f.cur/total*100).toFixed(0)}% del holding</span>
+        <span class="hbar-pct" style="color:${f.vr!=null?f.vr>=0?LFD:RED:TICKS}">${f.vr!=null?(f.vr>=0?'▲':'▼')+Math.abs(f.vr).toFixed(0)+'% vs '+ANT:'Nuevo'}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* FILIALES */
+function renderFiliales(){
+  const AÑO=FILTER.year,ANT=AÑO-1,PER=getPeriodLabel();
+  const filD=RAW.filiales[AÑO]||RAW.filiales[2026];
+  const total=filD.data.reduce((s,f)=>s+f.cur,0);
+  const phS=document.getElementById('fil-ph-s');if(phS)phS.textContent=`${PER} vs mismo período ${ANT}`;
+  // Cards
+  const fc=document.getElementById('filiales-cards');
+  if(fc)fc.innerHTML=filD.data.map(f=>`
+    <div class="filial-card ${FIL_CLS[f.n]||''}" onclick="setFilial('${f.n}',document.querySelector('[data-fil=\\'${f.n}\\']'))">
+      <div class="filial-flag">${FIL_F[f.n]||'🏢'}</div>
+      <div class="filial-name">${f.n}</div>
+      <div class="filial-val">${fmtUS(f.cur)}</div>
+      <div class="filial-pct">${(f.cur/total*100).toFixed(0)}% del holding</div>
+      ${bd(f.vr,'div').replace('kbadge','filial-badge')}
+    </div>`).join('');
+
+  // NUEVO: Línea área suavizada por filial — REEMPLAZA barras apiladas
+  const filiales=filD.data.map(f=>f.n);
+  const lineLegs=document.getElementById('fil-line-legs');
+  if(lineLegs)lineLegs.innerHTML=filiales.map(f=>`<div class="leg"><div class="leg-dot" style="background:${FIL_C[f]}"></div>${FIL_F[f]} ${f}</div>`).join('');
+  mkC('cFilLine',{type:'line',data:{labels:M,datasets:filiales.map(f=>({
+    label:`${FIL_F[f]} ${f}`,
+    data:(RAW.byFilialMonth[AÑO]||{})[f]||Array(12).fill(null),
+    borderColor:FIL_C[f],
+    backgroundColor:FIL_C[f]+'18',
+    tension:.45,pointRadius:4,pointHoverRadius:7,
+    fill:false,borderWidth:2.5,
+    pointBackgroundColor:FIL_C[f],
+    pointBorderColor:'#fff',pointBorderWidth:1.5,
+    spanGaps:true,
+  }))},options:{...BASE,
+    plugins:{...BASE.plugins,legend:{display:true,labels:{font:{size:11,weight:'700'},color:'#3A5070',boxWidth:12,padding:14}}},
+    scales:{
+      y:{grid:{color:GRID},border:{display:false},ticks:{color:TICKS,font:{size:10},callback:v=>fmtUS(v)}},
+      x:{grid:{color:GRID+'80'},border:{display:false},ticks:{color:TICKS,font:{size:10}}}
+    }
+  }});
+
+  // Bar comparativo
+  const l2=document.getElementById('fil2-legs');
+  if(l2)l2.innerHTML=`<div class="leg"><div class="leg-dot" style="background:${NB};opacity:.35"></div>${ANT}</div><div class="leg"><div class="leg-dot" style="background:${NB}"></div>${AÑO}</div>`;
+  mkC('cFilBar',{type:'bar',data:{labels:filD.data.map(f=>f.n),datasets:[
+    {label:String(ANT),data:filD.data.map(f=>f.prev||0),backgroundColor:NB+'33',borderRadius:6,borderSkipped:false},
+    {label:String(AÑO),data:filD.data.map(f=>f.cur),backgroundColor:filD.data.map(f=>FIL_C[f.n]+'cc'),borderRadius:6,borderSkipped:false,
+     _dl:{show:(di,i)=>di===1,fmt:v=>fmtUS(v),color:NBD,fs:9,fw:'800',above:true,offset:4}},
+  ]},options:{...BASE,plugins:{...BASE.plugins,legend:{labels:{font:{size:11,weight:'700'},color:'#3A5070',boxWidth:12}}}}});
+
+  // Ranking dark
+  const rk=document.getElementById('fil-ranking');
+  if(rk)rk.innerHTML=filD.data.map(f=>`
+    <div class="dbar-item">
+      <div class="dbar-row"><span class="dbar-lbl">${FIL_F[f.n]} ${f.n}</span><span class="dbar-val">${fmtUS(f.cur)}</span></div>
+      <div class="dbar-track"><div class="dbar-fill" style="width:${f.cur/total*100}%;background:${FIL_C[f.n]||NB}"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <span class="dbar-pct">${(f.cur/total*100).toFixed(0)}% del consolidado</span>
+        <span class="dbar-pct" style="color:${f.vr!=null?f.vr>=0?LFL:'#ff8080':NBLL}">${f.vr!=null?(f.vr>=0?'▲':'▼')+Math.abs(f.vr).toFixed(0)+'% vs '+ANT:'—'}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* EVOLUCIÓN */
+function renderEvolucion(){
+  const AÑO=FILTER.year,ANT=AÑO-1,ms=[...FILTER.months].sort((a,b)=>a-b),fil=FILTER.filial;
+  showFilBadge('fil-badge-ev');
+  const phS=document.getElementById('ev-ph-s');if(phS)phS.textContent=`${getPeriodLabel()}${fil!=='all'?' · '+fil:''} vs mismo período ${ANT}`;
+  const vT=document.getElementById('var-t');if(vT)vT.textContent=`Variación ${AÑO} vs ${ANT} (mes a mes)${fil!=='all'?' · '+fil:''}`;
+  const efL=document.getElementById('ef-legs');
+  if(efL)efL.innerHTML=`<div class="leg"><div class="leg-dot" style="background:${NB};opacity:.5"></div>${ANT}</div><div class="leg"><div class="leg-dot" style="background:${NB}"></div>${AÑO}</div>`;
+  const dAnt=Array.from({length:12},(_,i)=>fil!=='all'?((RAW.byFilialMonth[ANT]||{})[fil]||[])[i]??null:(RAW.byMonth[ANT]||[])[i]??null);
+  const dAct=Array.from({length:12},(_,i)=>fil!=='all'?((RAW.byFilialMonth[AÑO]||{})[fil]||[])[i]??null:(RAW.byMonth[AÑO]||[])[i]??null);
+  mkC('cEF',{type:'line',data:{labels:M,datasets:[
+    {label:String(ANT),data:dAnt,borderColor:NB+'70',backgroundColor:NB+'0a',tension:.4,pointRadius:1,fill:true,borderWidth:1.5,spanGaps:true},
+    {label:String(AÑO),data:dAct,borderColor:NB,backgroundColor:NB+'15',tension:.4,pointRadius:4,fill:true,borderWidth:2.5,pointBackgroundColor:NB,pointBorderColor:'#fff',pointBorderWidth:2,spanGaps:true,
+     _dl:{show:(di,i)=>di===1&&dAct[i]!==null,fmt:v=>fmtUS(v),color:NBD,fs:9,fw:'800',above:true,offset:4}},
+  ]},options:{...BASE,plugins:{...BASE.plugins,legend:{display:false}}}});
+
+  // Variación mensual — usa datos correctos por filial si aplica
+  const varKey=fil!=='all'?`2026_${fil.replace(' ','_')}`:'2026';
+  const varD=RAW.monthlyVar[varKey]||RAW.monthlyVar[String(AÑO)]||{};
+  // Si no hay variación por filial, calcular dinámicamente
+  const varMs=ms.filter(m=>{
+    if(fil!=='all'){
+      const v26=((RAW.byFilialMonth[AÑO]||{})[fil]||[])[m-1]||0;
+      const v25=((RAW.byFilialMonth[ANT]||{})[fil]||[])[m-1]||0;
+      return v26>0||v25>0;
+    }
+    return varD[m]!==undefined&&varD[m]!==null;
+  });
+  const vVals=varMs.map(m=>{
+    if(fil!=='all'){
+      const v26=((RAW.byFilialMonth[AÑO]||{})[fil]||[])[m-1]||0;
+      const v25=((RAW.byFilialMonth[ANT]||{})[fil]||[])[m-1]||0;
+      return v25>0?+(((v26-v25)/v25)*100).toFixed(1):null;
+    }
+    return varD[m];
+  }).filter(v=>v!==null);
+  const varLabels=varMs.filter((m,i)=>{
+    if(fil!=='all'){
+      const v25=((RAW.byFilialMonth[ANT]||{})[fil]||[])[m-1]||0;
+      return v25>0;
+    }
+    return true;
+  }).map(m=>M[m-1]);
+  const vValsClean=fil!=='all'?varMs.map(m=>{
+    const v26=((RAW.byFilialMonth[AÑO]||{})[fil]||[])[m-1]||0;
+    const v25=((RAW.byFilialMonth[ANT]||{})[fil]||[])[m-1]||0;
+    return v25>0?+(((v26-v25)/v25)*100).toFixed(1):null;
+  }).filter(v=>v!==null):vVals;
+  if(varLabels.length){
+    mkC('cV',{type:'bar',data:{labels:varLabels,datasets:[{
+      data:vValsClean,backgroundColor:vValsClean.map(v=>v>=0?NB+'cc':'#DC2626aa'),borderRadius:5,borderSkipped:false,
+      _dl:{show:true,fmt:v=>Math.round(v)+'%',color:v=>v>=0?NBD:'#991B1B',fs:9,fw:'800',above:v=>v>=0,offset:4}
+    }]},options:{...BASE,scales:{y:{grid:{color:GRID},border:{display:false},ticks:{callback:v=>v+'%',font:{size:10},color:TICKS}},x:{grid:{display:false},border:{display:false},ticks:{color:TICKS,font:{size:10}}}}}});
+  }
+
+  // Acumulado YTD
+  const dAcum=ms.reduce((acc,m,i)=>{acc.push((acc[i-1]||0)+(dAct[m-1]||0));return acc;},[]);
+  const dAcumAnt=ms.reduce((acc,m,i)=>{acc.push((acc[i-1]||0)+(dAnt[m-1]||0));return acc;},[]);
+  mkC('cAcum',{type:'line',data:{labels:ms.map(m=>M[m-1]),datasets:[
+    {label:String(ANT),data:dAcumAnt,borderColor:NB+'70',backgroundColor:'transparent',tension:.4,pointRadius:2,borderWidth:1.5,borderDash:[5,3],spanGaps:true},
+    {label:String(AÑO),data:dAcum,borderColor:GOLD,backgroundColor:GOLD+'15',tension:.4,pointRadius:3,fill:true,borderWidth:2.5,pointBackgroundColor:GOLD,spanGaps:true},
+  ]},options:{...BASE,plugins:{...BASE.plugins,legend:{display:true,labels:{font:{size:11,weight:'700'},color:'#fff',boxWidth:12}}},scales:{y:{grid:{color:'rgba(255,255,255,.07)'},border:{display:false},ticks:{callback:v=>fmtUS(v),font:{size:10},color:NBLL}},x:{grid:{display:false},border:{display:false},ticks:{color:NBLL,font:{size:10}}}}}});
+}
+
+/* CLIENTES */
+function renderClientes(){
+  const AÑO=FILTER.year,ANT=AÑO-1,PER=getPeriodLabel(),fil=FILTER.filial;
+  showFilBadge('fil-badge-cli');
+  const arr=getClients(),tot=arr.reduce((s,c)=>s+c.cur,0);
+  const cliS=document.getElementById('cli-s');if(cliS)cliS.textContent=`${PER}${fil!=='all'?' · '+fil:''} vs mismo período ${ANT}`;
+  const cpS=document.getElementById('cp-s');if(cpS)cpS.textContent=`${PER}${fil!=='all'?' · '+fil:''}`;
+  const ctS=document.getElementById('ct-s');if(ctS)ctS.textContent=`vs mismo período ${ANT} · participación acumulada`;
+  const cliL=document.getElementById('cli-legs');
+  if(cliL)cliL.innerHTML=`<div class="leg"><div class="leg-dot" style="background:${NB};opacity:.35"></div>${ANT}</div><div class="leg"><div class="leg-dot" style="background:${NB}"></div>${AÑO}</div>`;
+  // Hbars clientes
+  const top8=arr.slice(0,8),maxV=top8[0]?.cur||1;
+  const hb=document.getElementById('cli-hbars');
+  if(hb)hb.innerHTML=top8.map((c,i)=>`
+    <div class="hbar-item" style="margin-bottom:12px">
+      <div class="hbar-top">
+        <div class="hbar-name"><span style="font-size:9px;background:${FIL_C[c.fil]||NB}18;color:${FIL_C[c.fil]||NB};padding:1px 5px;border-radius:4px;font-weight:700">${c.fil}</span> ${c.n}</div>
+        <div class="hbar-val" style="font-size:14px">${fmtUS(c.cur)}</div>
+      </div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${c.cur/maxV*100}%;background:${FIL_C[c.fil]||NB}"></div></div>
+      <div class="hbar-meta">
+        <span class="hbar-pct">${(c.cur/tot*100).toFixed(0)}% del período</span>
+        <span class="hbar-pct" style="color:${c.vr!=null?c.vr>=0?LFD:RED:TICKS}">${c.vr!=null?(c.vr>=0?'▲':'▼')+Math.min(Math.abs(c.vr),9999).toFixed(0)+'% vs '+ANT:'Nuevo'}</span>
+      </div>
+    </div>`).join('');
+  // Bar top 6
+  mkC('cCB',{type:'bar',data:{labels:arr.slice(0,6).map(c=>c.n.length>12?c.n.slice(0,12)+'…':c.n),datasets:[
+    {label:String(ANT),data:arr.slice(0,6).map(c=>c.prev||0),backgroundColor:NB+'33',borderRadius:6,borderSkipped:false},
+    {label:String(AÑO),data:arr.slice(0,6).map(c=>c.cur),backgroundColor:NB+'cc',borderRadius:6,borderSkipped:false,
+     _dl:{show:(di,i)=>di===1,fmt:v=>fmtUS(v),color:NBD,fs:9,fw:'800',above:true,offset:4}},
+  ]},options:{...BASE,plugins:{...BASE.plugins,legend:{labels:{font:{size:11,weight:'700'},color:'#3A5070',boxWidth:12}}}}});
+  // Tabla 20 con acumulado
+  const tc=document.getElementById('tC');tc.innerHTML='';
+  let cum=0;
+  arr.slice(0,20).forEach((c,i)=>{
+    cum+=c.cur;const cumPct=cum/tot*100;const bw=Math.min(cumPct*0.5,50);
+    tc.innerHTML+=`<tr>
+      <td><span class="rk ${rkCls(i)}">${i+1}</span></td>
+      <td><strong>${c.n}</strong></td>
+      <td><span style="font-size:10px;background:${FIL_C[c.fil]||NB}15;color:${FIL_C[c.fil]||NB};padding:2px 7px;border-radius:6px;font-weight:700">${c.fil}</span></td>
+      <td class="r" style="font-weight:700">${fmtUS(c.cur)}</td>
+      <td class="r">${c.prev>0?fmtUS(c.prev):'—'}</td>
+      <td class="r">${bd(c.vr)}</td>
+      <td class="r"><strong>${(c.cur/tot*100).toFixed(0)}%</strong></td>
+      <td class="r"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><div class="cum-bar" style="width:${bw}px;min-width:6px"></div><strong>${cumPct.toFixed(0)}%</strong></div></td>
+    </tr>`;
+  });
+}
+
+/* PRODUCTOS */
+function renderProductos(){
+  const AÑO=FILTER.year,ANT=AÑO-1;
+  const arr=getProducts(),tot=arr.reduce((s,p)=>s+p.cur,0),totK=arr.reduce((s,p)=>s+p.k,0);
+  const fams=getFamilies(),totF=fams.reduce((s,f)=>s+f.cur,0);
+
+  // Familias bar — con etiquetas
+  mkC('cPFam',{type:'bar',data:{labels:fams.map(f=>f.n.length>16?f.n.slice(0,16)+'…':f.n),datasets:[{
+    data:fams.map(f=>f.cur),
+    backgroundColor:fams.map(f=>FAM_C[f.n]||NB),
+    borderRadius:6,borderSkipped:false,
+    _dl:{show:true,fmt:v=>fmtUS(v),color:NBD,fs:9,fw:'800',above:true,offset:4}
+  }]},options:{...BASE,scales:{...BASE.scales,x:{...BASE.scales.x,ticks:{color:TICKS,font:{size:9}}}}}});
+
+  // Volumen horizontal — top 10
+  const sortedK=[...arr].sort((a,b)=>b.k-a.k).slice(0,10);
+  mkC('cPK',{type:'bar',data:{labels:sortedK.map(p=>p.n.length>18?p.n.slice(0,18)+'…':p.n),datasets:[{
+    data:sortedK.map(p=>p.k),
+    backgroundColor:sortedK.map(p=>FAM_C[p.fam]||NB),
+    borderRadius:5,borderSkipped:false,
+    _dl:{show:true,fmt:v=>fmt(v)+' Kgs',color:NBD,fs:9,fw:'800',offset:5}
+  }]},options:{responsive:true,maintainAspectRatio:true,indexAxis:'y',plugins:{legend:{display:false},tooltip:TT},
+    scales:{x:{grid:{color:GRID},border:{display:false},ticks:{callback:v=>fmt(v),font:{size:9},color:TICKS}},
+            y:{grid:{display:false},border:{display:false},ticks:{font:{size:9},color:'#3A5070'}}}}});
+
+  // Tabla familias
+  const tFam=document.getElementById('tFam');tFam.innerHTML='';
+  fams.forEach((f,i)=>{
+    tFam.innerHTML+=`<tr>
+      <td><span class="rk ${rkCls(i)}">${i+1}</span></td>
+      <td><strong>${f.n}</strong> <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${FAM_C[f.n]||NB};margin-left:6px;vertical-align:middle"></span></td>
+      <td class="r" style="font-weight:700">${fmtUS(f.cur)}</td>
+      <td class="r">${f.prev>0?fmtUS(f.prev):'—'}</td>
+      <td class="r">${bd(f.vr)}</td>
+      <td class="r">${fmt(f.k)} Kgs</td>
+      <td class="r">${f.k_prev>0?fmt(f.k_prev)+' Kgs':'—'}</td>
+      <td class="r">${bd(f.vk)}</td>
+      <td class="r"><strong>${(f.cur/totF*100).toFixed(0)}%</strong></td>
+    </tr>`;
+  });
+
+  // Tabla FUSIONADA ingresos + volumen
+  const tF=document.getElementById('tPfus');tF.innerHTML='';
+  arr.slice(0,20).forEach((p,i)=>{
+    const vrK=p.k_prev>0&&p.k>0?((p.k-p.k_prev)/p.k_prev*100):null;
+    tF.innerHTML+=`<tr>
+      <td><span class="rk ${rkCls(i)}">${i+1}</span></td>
+      <td><strong>${p.n}</strong></td>
+      <td><span style="font-size:9px;background:${FAM_C[p.fam]||NB}18;color:${FAM_C[p.fam]||NB};padding:2px 7px;border-radius:5px;font-weight:700">${p.fam}</span></td>
+      <td class="r" style="font-weight:700">${fmtUS(p.cur)}</td>
+      <td class="r">${p.prev>0?fmtUS(p.prev):'—'}</td>
+      <td class="r">${bd(p.vr)}</td>
+      <td class="r" style="font-weight:700">${fmt(p.k)} Kgs</td>
+      <td class="r">${p.k_prev>0?fmt(p.k_prev)+' Kgs':'—'}</td>
+      <td class="r">${bd(vrK)}</td>
+      <td class="r"><strong>${tot>0?(p.cur/tot*100).toFixed(0):'—'}%</strong></td>
+    </tr>`;
+  });
+}
+
+document.getElementById('app').style.display='none';
+</script>
+</body>
+</html>
